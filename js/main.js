@@ -22,7 +22,7 @@
     mutationRate: 0.03,
     algae: 220,
     plants: 25,
-    followBest: false,
+    followBest: true,
     showRays: false,
     stepsPerFrame: 1,
     maxMode: false,
@@ -46,6 +46,7 @@
   var tps = 0, tpsCount = 0, tpsLast = performance.now();
   var lastHud = 0;
   var cam = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, scale: 0.2 };
+  var drawScale = 1;
   var bestFishCache = null, bestFishFrame = -1;
 
   var els = {};
@@ -253,26 +254,27 @@
   }
 
   function drawFishes(now) {
+    var k = drawScale;
     for (var i = 0; i < fishes.length; i++) {
       var f = fishes[i];
       if (!f.alive) {
-        if (cam.scale > 0.6) {
-          ctx.fillStyle = 'rgba(110,125,140,0.22)';
-          ctx.save();
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.h);
-          ctx.beginPath();
-          ctx.moveTo(12, 0); ctx.lineTo(-8, 6.5); ctx.lineTo(-5, 0); ctx.lineTo(-8, -6.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
+        ctx.fillStyle = 'rgba(110,125,140,0.22)';
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.h);
+        ctx.scale(k, k);
+        ctx.beginPath();
+        ctx.moveTo(12, 0); ctx.lineTo(-8, 6.5); ctx.lineTo(-5, 0); ctx.lineTo(-8, -6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
         continue;
       }
       var wag = Math.sin(now * 0.02 + i * 1.3) * 3;
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.rotate(f.h);
+      ctx.scale(k, k);
       ctx.fillStyle = '#7fd0f0';
       ctx.beginPath();
       ctx.moveTo(12, 0); ctx.lineTo(-8, 6.5); ctx.lineTo(-5, 0); ctx.lineTo(-8, -6.5);
@@ -301,39 +303,41 @@
   }
 
   function drawPlants(now) {
+    var k = drawScale;
     for (var i = 0; i < world.plants.length; i++) {
       var pl = world.plants[i];
       var flick = 0.55 + 0.45 * Math.sin(now * 0.004 + pl.phase);
 
       ctx.strokeStyle = 'rgba(255,230,0,' + (0.3 + 0.45 * flick).toFixed(3) + ')';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * k;
       ctx.beginPath();
       for (var b = 0; b < pl.bolts.length; b++) {
         var bolt = pl.bolts[b];
         ctx.moveTo(pl.x, pl.y);
-        ctx.lineTo(pl.x + Math.cos(bolt.a) * pl.r * bolt.len, pl.y + Math.sin(bolt.a) * pl.r * bolt.len);
+        ctx.lineTo(pl.x + Math.cos(bolt.a) * pl.r * bolt.len * k, pl.y + Math.sin(bolt.a) * pl.r * bolt.len * k);
       }
       ctx.stroke();
 
       ctx.strokeStyle = 'rgba(255,240,80,' + (0.1 + 0.12 * flick).toFixed(3) + ')';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1 * k;
       ctx.beginPath();
-      ctx.arc(pl.x, pl.y, pl.r + 6, 0, TAU);
+      ctx.arc(pl.x, pl.y, (pl.r + 6) * k, 0, TAU);
       ctx.stroke();
 
       ctx.fillStyle = 'rgba(255,230,0,' + (0.7 + 0.3 * flick).toFixed(3) + ')';
       ctx.beginPath();
-      ctx.arc(pl.x, pl.y, pl.r * (0.8 + 0.25 * flick), 0, TAU);
+      ctx.arc(pl.x, pl.y, pl.r * (0.8 + 0.25 * flick) * k, 0, TAU);
       ctx.fill();
     }
   }
 
   function drawAlgae() {
+    var k = drawScale;
     ctx.fillStyle = '#0c5a1e';
     for (var i = 0; i < world.algae.length; i++) {
       var a = world.algae[i];
       ctx.beginPath();
-      ctx.arc(a.x, a.y, a.r, 0, TAU);
+      ctx.arc(a.x, a.y, a.r * k, 0, TAU);
       ctx.fill();
     }
   }
@@ -374,6 +378,7 @@
     cam.x += (target.x - cam.x) * 0.12;
     cam.y += (target.y - cam.y) * 0.12;
     cam.scale += (target.scale - cam.scale) * 0.12;
+    drawScale = Math.max(cam.scale, 0.55) / cam.scale;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#02090f';
@@ -447,16 +452,20 @@
       tpsLast = now;
     }
 
-    if (!cfg.paused) {
-      if (cfg.maxMode) {
-        var t0 = performance.now();
-        while (performance.now() - t0 < 12) stepSim();
-      } else {
-        for (var s = 0; s < cfg.stepsPerFrame; s++) stepSim();
+    try {
+      if (!cfg.paused) {
+        if (cfg.maxMode) {
+          var t0 = performance.now();
+          while (performance.now() - t0 < 12) stepSim();
+        } else {
+          for (var s = 0; s < cfg.stepsPerFrame; s++) stepSim();
+        }
       }
-    }
 
-    render(now);
+      render(now);
+    } catch (e) {
+      document.getElementById('backend').textContent = 'Błąd: ' + e.message;
+    }
   }
 
   function setPaused(p) {

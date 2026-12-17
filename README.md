@@ -44,7 +44,7 @@ Strona jest w pełni statyczna (czysty HTML/JS, TensorFlow.js z CDN):
 | Mutacje | zakres mutacji (siła szumu genetycznego) |
 | Populacja | liczba ryb (po restarcie) |
 | Glony / rośliny | gęstość jedzenia i zagrożeń (od nowego pokolenia) |
-| Podążaj za najlepszą rybą / F | kamera śledzi lidera |
+| Podążaj za najlepszą rybą / F | kamera śledzi lidera (domyślnie włączona) |
 | Pola widzenia | wizualizacja sektorów czucia najlepszej ryby |
 
 ## Struktura
