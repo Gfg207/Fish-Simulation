@@ -53,6 +53,7 @@
     var self = this;
     var out = tf.tidy(function () {
       var x = tf.tensor3d(sensors, [self.size, 1, INPUTS]);
+      x = tf.concat([x, tf.ones([self.size, 1, 1])], 2);
       x = tf.relu(tf.matMul(x, self.W[0]));
       x = tf.concat([x, tf.ones([self.size, 1, 1])], 2);
       x = tf.relu(tf.matMul(x, self.W[1]));
