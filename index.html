@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish Simulation — AI musi przetrwać</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="pond"></canvas>
+
+<header id="hud">
+  <h1>🐟 Fish Simulation</h1>
+  <div class="stat">Pokolenie <b id="st-gen">–</b></div>
+  <div class="stat">Żywe <b id="st-alive">–</b>/<span id="st-pop">60</span></div>
+  <div class="stat">Rekord glonów <b id="st-record">0</b></div>
+  <div class="stat">Fitness <b id="st-fit">0</b></div>
+  <div class="stat">Sym./s <b id="st-tps">0</b></div>
+  <span id="backend" class="badge" title="Backend obliczeń sieci neuronowej">GPU: …</span>
+</header>
+
+<button id="panel-toggle" title="Panel sterowania">⚙</button>
+
+<aside id="panel" class="hidden">
+  <h2>Sterowanie</h2>
+  <div class="row buttons" id="speed-row">
+    <button data-speed="1" class="active">1×</button>
+    <button data-speed="3">3×</button>
+    <button data-speed="10">10×</button>
+    <button data-speed="30">30×</button>
+    <button data-speed="max">⚡ Max</button>
+  </div>
+  <div class="row">
+    <button id="btn-pause">⏸ Pauza (spacja)</button>
+    <button id="btn-reset">↺ Reset ewolucji</button>
+  </div>
+
+  <h2>Parametry</h2>
+  <label>Mutacje: <b id="val-mut">3,0%</b>
+    <input type="range" id="in-mut" min="1" max="150" value="30">
+  </label>
+  <label>Populacja: <b id="val-pop">60</b> <small>(po restarcie)</small>
+    <input type="range" id="in-pop" min="20" max="150" value="60">
+  </label>
+  <label>Glony: <b id="val-algae">220</b> <small>(od nowego pokolenia)</small>
+    <input type="range" id="in-algae" min="50" max="500" value="220">
+  </label>
+  <label>Rośliny elektryczne: <b id="val-plants">25</b> <small>(od nowego pokolenia)</small>
+    <input type="range" id="in-plants" min="0" max="80" value="25">
+  </label>
+  <div class="checks">
+    <label><input type="checkbox" id="in-follow"> podążaj za najlepszą rybą (F)</label>
+    <label><input type="checkbox" id="in-rays"> pola widzenia lidera</label>
+  </div>
+
+  <h2>Mózg populacji</h2>
+  <div id="netinfo"></div>
+  <canvas id="chart" width="300" height="100"></canvas>
+  <div class="legend"><span class="k best"></span>najlepszy <span class="k avg"></span>średni fitness</div>
+</aside>
+
+<noscript>Ta symulacja wymaga JavaScript.</noscript>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="js/world.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
