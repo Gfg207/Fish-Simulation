@@ -12,6 +12,7 @@ natychmiastową śmiercią.
 - **Rośliny elektryczne (żółte)** — śmiertelne. Dotknięcie kończy rybę. Widać wokół nich pulsujący obszar wyładowania.
 - **Energia** — stale spada (im szybciej ryba płynie, tym szybciej). Zero energii = śmierć.
 - **Świat** — torus 4000×4000 (wyjście za krawędź = wejście z drugiej strony).
+- **Realizm ryb** — animowana płetwa ogonowa (tempo zależne od prędkości), płetwa grzbietowa i piersiowa, skrzela, oko, gradient ciała z jaśniejszym brzuszkiem, indywidualny odcień i rozmiar, cień pod rybą, bezwładność prędkości i zwrotność zależna od tempa pływania; martwe ryby dryfują brzuchem do góry.
 
 ## Mózg ryby
 
